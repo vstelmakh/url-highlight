@@ -202,6 +202,11 @@ $url->isEmail(); // false
 > [!TIP]
 > See [Url](./src/Url.php) for all available components and methods.
 
+### Text Encoding
+
+The input text must be valid UTF-8, otherwise URLs may not be found. If the text may hold invalid bytes, clean it with
+`mb_scrub()` first.
+
 ## Contributing
 
 Contributions are welcome. Please check out [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.  

@@ -693,6 +693,7 @@ class UrlRegexTest extends TestCase
             'no match: user and password without host' => ['user:admin', []],
             'no match: directory path' => ['/home/user/', []],
             'no match: ip version 6 is not supported' => ['Visit http://[::1]:8080/x now.', []],
+            'no match: invalid utf-8 is not supported' => ["Visit http://example.com now \xFF.", []],
         ];
     }
 
