@@ -144,6 +144,18 @@ class PunctuationFilterTest extends TestCase
                 self::url('example.com/path).', path: '/path).'),
                 self::url('example.com/path', path: '/path'),
             ],
+            'extra closing characters after balanced' => [
+                self::url('example.com/(«a»)»).)', path: '/(«a»)»).)'),
+                self::url('example.com/(«a»)', path: '/(«a»)'),
+            ],
+            'extra double quote after even' => [
+                self::url('example.com/"a"".', path: '/"a"".'),
+                self::url('example.com/"a"', path: '/"a"'),
+            ],
+            'thousands of trailing characters' => [
+                self::url('example.com/path' . str_repeat(').»', 10000), path: '/path' . str_repeat(').»', 10000)),
+                self::url('example.com/path', path: '/path'),
+            ],
             'trailing characters in query' => [
                 self::url('example.com/path?a=1.', path: '/path', query: '?a=1.'),
                 self::url('example.com/path?a=1', path: '/path', query: '?a=1'),

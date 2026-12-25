@@ -84,26 +84,44 @@ final readonly class PunctuationFilter
 
     private function filterTrailing(string $value): string
     {
+        $length = strlen($value);
+
+        // Each char is counted once, then the count is decreased when the char is dropped. Counting again for every
+        // dropped char makes the filtering quadratic.
+        $counts = [];
+
         // The leading delimiter ("/", "?" or "#") belongs to the component, never to the surrounding text.
-        while (mb_strlen($value) > 1 && $this->hasToFilter($value)) {
-            $value = mb_substr($value, 0, -1);
+        while ($length > 1) {
+            $last = $this->getLastChar($value, $length);
+            $counts[$last] ??= substr_count($value, $last);
+
+            $opening = self::PAIRED[$last] ?? null;
+            if ($opening !== null) {
+                $counts[$opening] ??= substr_count($value, $opening);
+            }
+
+            $hasToDrop = match (true) {
+                $opening !== null => $counts[$opening] < $counts[$last],
+                isset(self::SYMMETRIC[$last]) => $counts[$last] % 2 !== 0,
+                default => isset(self::SINGLE[$last]),
+            };
+
+            if (!$hasToDrop) {
+                break;
+            }
+
+            $counts[$last]--;
+            $length -= strlen($last);
         }
 
-        return $value;
+        return substr($value, 0, $length);
     }
 
-    private function hasToFilter(string $value): bool
+    private function getLastChar(string $value, int $length): string
     {
-        $last = mb_substr($value, -1);
-
-        if (isset(self::PAIRED[$last])) {
-            return mb_substr_count($value, self::PAIRED[$last]) < mb_substr_count($value, $last);
-        }
-
-        if (isset(self::SYMMETRIC[$last])) {
-            return mb_substr_count($value, $last) % 2 !== 0;
-        }
-
-        return isset(self::SINGLE[$last]);
+        // A UTF-8 char is up to 4 bytes. Reading only these avoids scanning the whole value for every char.
+        $offset = max(0, $length - 4);
+        $tail = substr($value, $offset, $length - $offset);
+        return mb_substr($tail, -1);
     }
 }
