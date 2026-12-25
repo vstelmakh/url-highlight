@@ -17,9 +17,30 @@ use VStelmakh\UrlHighlight\Url;
  */
 final readonly class PunctuationFilter
 {
-    private const array PAIRED = [')' => '(', ']' => '[', '}' => '{', '»' => '«', '”' => '“', '’' => '‘'];
-    private const array SYMMETRIC = ['"' => true, '\'' => true];
-    private const array SINGLE = ['.' => true, ',' => true, '!' => true, '?' => true, ';' => true, ':' => true];
+    private const array PAIRED = [
+        ')' => '(',
+        ']' => '[',
+        '}' => '{',
+        '>' => '<',
+        '»' => '«',
+        '”' => '“',
+        '’' => '‘',
+    ];
+
+    private const array SYMMETRIC = [
+        '"' => true,
+        '\'' => true,
+    ];
+
+    private const array SINGLE = [
+        '.' => true,
+        ',' => true,
+        '!' => true,
+        '?' => true,
+        ';' => true,
+        ':' => true,
+        '`' => true,
+    ];
 
     public function filter(Url $url): Url
     {

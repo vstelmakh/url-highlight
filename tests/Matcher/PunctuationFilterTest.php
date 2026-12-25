@@ -68,6 +68,10 @@ class PunctuationFilterTest extends TestCase
                 self::url('example.com/path?a=1?', path: '/path', query: '?a=1?'),
                 self::url('example.com/path?a=1', path: '/path', query: '?a=1'),
             ],
+            'trailing backtick' => [
+                self::url('example.com/path`', path: '/path`'),
+                self::url('example.com/path', path: '/path'),
+            ],
             'unbalanced parenthesis' => [
                 self::url('example.com/path)', path: '/path)'),
                 self::url('example.com/path', path: '/path'),
@@ -78,6 +82,10 @@ class PunctuationFilterTest extends TestCase
             ],
             'unbalanced curly bracket' => [
                 self::url('example.com/path}', path: '/path}'),
+                self::url('example.com/path', path: '/path'),
+            ],
+            'unbalanced angle bracket' => [
+                self::url('example.com/path>', path: '/path>'),
                 self::url('example.com/path', path: '/path'),
             ],
             'unbalanced guillemet' => [
@@ -103,6 +111,10 @@ class PunctuationFilterTest extends TestCase
             'balanced parentheses are kept' => [
                 self::url('example.com/path_(a)', path: '/path_(a)'),
                 self::url('example.com/path_(a)', path: '/path_(a)'),
+            ],
+            'balanced angle brackets are kept' => [
+                self::url('example.com/<path>', path: '/<path>'),
+                self::url('example.com/<path>', path: '/<path>'),
             ],
             'balanced guillemets are kept' => [
                 self::url('example.com/«path»', path: '/«path»'),
