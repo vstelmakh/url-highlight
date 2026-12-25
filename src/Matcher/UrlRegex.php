@@ -143,12 +143,14 @@ final readonly class UrlRegex
             '(?<=[^\-])',                // not end with: "-"
         ]);
 
+        // Possessive quantifiers ("*+", "++") keep no backtracking point per label.
+        // Otherwise, thousands of labels exceed the JIT stack limit, which aborts the matching.
         return implode('', [
             '(?<host>',                       // capturing group
                 '(?<=\/{2}|@)',                   // prefixed with: "//" (has scheme) or "@" (email)
-                "(?:{$label}\.){0,}{$label}",     // no subdomain requirement
+                "{$label}(?:\.{$label})*+",       // no subdomain requirement
                 '|',                              // otherwise
-                "(?:{$label}\.){1,}{$label}",     // at least 1 subdomain
+                "{$label}(?:\.{$label})++",       // at least 1 subdomain
             ')',                              // close group
         ]);
     }

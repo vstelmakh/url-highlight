@@ -2,6 +2,9 @@
 All notable changes to this project are documented in this file.  
 Releases follow the [Semantic Versioning](https://semver.org/spec/v2.0.0.html) specification.  
 
+## 4.x.x
+- Fixed URLs being skipped when the text contains a very long run of dot-separated characters, e.g. `a.a.a...`.
+
 ## 4.1.1
 - Fixed URL matching to exclude a trailing angle bracket `>` and backtick `` ` ``.
 

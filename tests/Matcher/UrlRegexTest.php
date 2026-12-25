@@ -351,6 +351,29 @@ class UrlRegexTest extends TestCase
                     host: str_repeat('a', 63) . '.com',
                 )],
             ],
+            'host: thousands of labels' => [
+                'Visit ' . str_repeat('a.', 30000) . 'com or example.com now.',
+                [
+                    self::urlMatch(
+                        start: 6,
+                        full: str_repeat('a.', 30000) . 'com',
+                        host: str_repeat('a.', 30000) . 'com',
+                    ),
+                    self::urlMatch(start: 60013, full: 'example.com', host: 'example.com'),
+                ],
+            ],
+            'host: thousands of labels with scheme' => [
+                'Visit http://' . str_repeat('a.', 30000) . 'com or example.com now.',
+                [
+                    self::urlMatch(
+                        start: 6,
+                        full: 'http://' . str_repeat('a.', 30000) . 'com',
+                        host: str_repeat('a.', 30000) . 'com',
+                        scheme: 'http',
+                    ),
+                    self::urlMatch(start: 60020, full: 'example.com', host: 'example.com'),
+                ],
+            ],
 
             'port: with scheme' => [
                 'Visit http://example.com:8080 now.',
