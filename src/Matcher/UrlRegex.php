@@ -77,9 +77,14 @@ final readonly class UrlRegex
 
     private function schemeRegex(): string
     {
+        // Without the length limit, a long run of allowed chars is scanned to its end from every position, which makes
+        // matching quadratic. The longest scheme registered by IANA is 36 chars.
         return implode('', [
             '(?|',                               // branch reset group
-                '(?<scheme>[a-z][a-z0-9+\-.]*)',     // start with letter, consists of: letter, number, "+", "-", "."
+                '(?<scheme>',                        // capturing group
+                    '[a-z]',                             // start with letter
+                    '[a-z0-9+\-.]{0,63}',                // letter, number, "+", "-", ".", up to 64 chars in total
+                ')',                                 // close group
                 ':\/{2}',                            // followed by "://"
                 '|',                                 // or
                 '(?<scheme>mailto):',                // mailto, followed by ":"
@@ -89,26 +94,33 @@ final readonly class UrlRegex
 
     private function userinfoRegex(): string
     {
+        $char = implode('', [
+            '[',                     // only:
+                '\p{L}\d\-\._~',         // unreserved
+                '%',                     // percent encoded
+                '!$&\'()*+,;=',          // sub-delims
+                ':',                     // ":"
+            ']',
+        ]);
+
+        // Without a scheme, any position can start a userinfo, so the length is limited for the same reason as the
+        // scheme. 64 is the maximum length of an email local part (RFC 5321).
         return implode('', [
-            '(?:',                   // non-capturing group
-                '(?:',                   // non-capturing group
-                    '(?<=\/{2})',            // prefixed with "//" (has scheme)
-                    '|',                     // or
-                    '(?=[^',                 // lookahead, not starting with:
-                        '\p{Sm}',                // mathematical
-                        '\p{Sc}',                // currency
-                        '\p{Sk}',                // modifier symbol
-                        '\p{P}',                 // punctuation
-                    '])',                    // close lookahead
-                ')',                     // close group
-                '(?<userinfo>[',         // capturing group, only:
-                    '\p{L}\d\-\._~',         // unreserved
-                    '%',                     // percent encoded
-                    '!$&\'()*+,;=',          // sub-delims
-                    ':',                     // ":"
-                ']+)',                   // one or more, close group
-                '@',                     // suffixed with "@"
-            ')?',                    // close group, optional
+            '(?:',                             // non-capturing group
+                '(?|',                             // branch reset group
+                    '(?<=\/{2})',                      // prefixed with "//" (has scheme)
+                    "(?<userinfo>{$char}+)",           // one or more
+                    '|',                               // or
+                    '(?=[^',                           // lookahead, not starting with:
+                        '\p{Sm}',                          // mathematical
+                        '\p{Sc}',                          // currency
+                        '\p{Sk}',                          // modifier symbol
+                        '\p{P}',                           // punctuation
+                    '])',                              // close lookahead
+                    "(?<userinfo>{$char}{1,64})",      // length: 1-64 chars
+                ')',                               // close group
+                '@',                               // suffixed with "@"
+            ')?',                              // close group, optional
         ]);
     }
 

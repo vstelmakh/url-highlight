@@ -101,6 +101,24 @@ class UrlRegexTest extends TestCase
                 'Visit http:://localhost now.',
                 [self::urlMatch(start: 14, full: 'localhost', host: 'localhost')],
             ],
+            'scheme: maximum length' => [
+                'Visit ' . str_repeat('a', 64) . '://example.com now.',
+                [self::urlMatch(
+                    start: 6,
+                    full: str_repeat('a', 64) . '://example.com',
+                    host: 'example.com',
+                    scheme: str_repeat('a', 64),
+                )],
+            ],
+            'scheme: longer than maximum drops leading characters' => [
+                'Visit ' . str_repeat('a', 65) . '://example.com now.',
+                [self::urlMatch(
+                    start: 7,
+                    full: str_repeat('a', 64) . '://example.com',
+                    host: 'example.com',
+                    scheme: str_repeat('a', 64),
+                )],
+            ],
 
             'userinfo: user with scheme' => [
                 'Visit http://user@example.com now.',
@@ -178,6 +196,34 @@ class UrlRegexTest extends TestCase
             'userinfo: empty' => [
                 'Visit @example.com now.',
                 [self::urlMatch(start: 7, full: 'example.com', host: 'example.com')],
+            ],
+            'userinfo: maximum length without scheme' => [
+                'Visit ' . str_repeat('a', 64) . '@example.com now.',
+                [self::urlMatch(
+                    start: 6,
+                    full: str_repeat('a', 64) . '@example.com',
+                    host: 'example.com',
+                    userinfo: str_repeat('a', 64),
+                )],
+            ],
+            'userinfo: longer than maximum without scheme drops leading characters' => [
+                'Visit ' . str_repeat('a', 65) . '@example.com now.',
+                [self::urlMatch(
+                    start: 7,
+                    full: str_repeat('a', 64) . '@example.com',
+                    host: 'example.com',
+                    userinfo: str_repeat('a', 64),
+                )],
+            ],
+            'userinfo: length is not limited with scheme' => [
+                'Visit https://user:' . str_repeat('a', 200) . '@example.com now.',
+                [self::urlMatch(
+                    start: 6,
+                    full: 'https://user:' . str_repeat('a', 200) . '@example.com',
+                    host: 'example.com',
+                    scheme: 'https',
+                    userinfo: 'user:' . str_repeat('a', 200),
+                )],
             ],
             'userinfo: second at sign starts a new match' => [
                 'Visit a@b@example.com now.',
