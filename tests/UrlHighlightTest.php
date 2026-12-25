@@ -301,6 +301,10 @@ class UrlHighlightTest extends TestCase
                 '<a href="mailto:hello@example.com">Example</a>',
                 ['mailto:hello@example.com'],
             ],
+            'url in markdown' => [
+                'Open <https://example.com/a>, run `https://example.com/b` or see [link](https://example.com/c).',
+                ['https://example.com/a', 'https://example.com/b', 'https://example.com/c'],
+            ],
             'url with unsafe scheme is skipped' => [
                 'Run javascript://example.com/%0aalert(1) or visit example.com.',
                 ['example.com'],

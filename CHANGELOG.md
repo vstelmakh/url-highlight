@@ -2,6 +2,9 @@
 All notable changes to this project are documented in this file.  
 Releases follow the [Semantic Versioning](https://semver.org/spec/v2.0.0.html) specification.  
 
+## 4.1.1
+- Fixed URL matching to exclude a trailing angle bracket `>` and backtick `` ` ``.
+
 ## 4.1.0
 - Added [Anchor](./src/Highlighter/Anchor.php) helper to simplify creating escaped links in custom highlighters.
 
