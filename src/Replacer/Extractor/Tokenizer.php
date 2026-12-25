@@ -25,6 +25,8 @@ final readonly class Tokenizer
     public function tokenize(string $html): \Generator
     {
         // Matches HTML comments and tags, handling quoted attributes so that ">" inside values is not treated as tag.
+        // Possessive quantifier ("*+") keeps no backtracking point per char. Otherwise, thousands of chars in a tag
+        // exceed the JIT stack limit, which aborts the matching.
         $pattern = implode('', [
             '/',
             '<!--.*?-->',             // html comment
@@ -36,7 +38,7 @@ final readonly class Tokenizer
                     '"[^"]*"',                // double-quoted attribute value
                     '|',                      // or
                     '\'[^\']*\'',             // single-quoted attribute value
-                ')*',                     // close group, optional
+                ')*+',                    // close group, optional
             '>',                      // tag end
             '/s',                     // single-line (dot matches newline)
         ]);

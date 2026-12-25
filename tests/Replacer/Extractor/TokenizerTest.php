@@ -90,6 +90,14 @@ class TokenizerTest extends TestCase
                 new TagToken('<!DOCTYPE html>', '', TagType::Opening),
             ]],
             'unterminated tag is plain text' => ['a<b', [new PlainToken('a<b')]],
+            'tag with thousands of chars' => ['<b ' . str_repeat('a', 100000) . '>c', [
+                new TagToken('<b ' . str_repeat('a', 100000) . '>', 'b', TagType::Opening),
+                new PlainToken('c'),
+            ]],
+            'unterminated tag with thousands of chars before tag' => ['<' . str_repeat('a', 100000) . '<b>', [
+                new PlainToken('<' . str_repeat('a', 100000)),
+                new TagToken('<b>', 'b', TagType::Opening),
+            ]],
 
             'comment' => ['<!-- c -->', [
                 new CommentToken('<!-- c -->'),
